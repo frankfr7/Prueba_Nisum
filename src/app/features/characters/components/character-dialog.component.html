@@ -1,0 +1,133 @@
+<h2 mat-dialog-title>
+  <mat-icon class="dialog-icon">
+    @if (isCreateMode) { person_add }
+    @else if (isEditMode) { edit }
+    @else { info }
+  </mat-icon>
+  {{ getTitle() }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="characterForm" class="character-form">
+    <!-- Character Image Preview -->
+    @if (data.character?.image || characterForm.get('image')?.value) {
+      <div class="image-preview">
+        <img [src]="data.character?.image || characterForm.get('image')?.value"
+             [alt]="data.character?.name || 'Character'"
+             class="character-image">
+      </div>
+    }
+
+    <div class="form-row">
+      <!-- Name -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="name" placeholder="Ej: Rick Sanchez">
+        <mat-icon matPrefix>person</mat-icon>
+        @if (characterForm.get('name')?.invalid && characterForm.get('name')?.touched) {
+          <mat-error>{{ getErrorMessage('name') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <!-- Status -->
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statusOptions; track status) {
+            <mat-option [value]="status">{{ status }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>favorite</mat-icon>
+      </mat-form-field>
+
+      <!-- Species -->
+      <mat-form-field appearance="outline">
+        <mat-label>Especie</mat-label>
+        <input matInput formControlName="species" placeholder="Ej: Human">
+        <mat-icon matPrefix>pets</mat-icon>
+        @if (characterForm.get('species')?.invalid && characterForm.get('species')?.touched) {
+          <mat-error>{{ getErrorMessage('species') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <!-- Type -->
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <input matInput formControlName="type" placeholder="Ej: Genetic experiment">
+        <mat-icon matPrefix>science</mat-icon>
+      </mat-form-field>
+
+      <!-- Gender -->
+      <mat-form-field appearance="outline">
+        <mat-label>Género</mat-label>
+        <mat-select formControlName="gender">
+          @for (gender of genderOptions; track gender) {
+            <mat-option [value]="gender">{{ gender }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>wc</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <!-- Origin -->
+      <mat-form-field appearance="outline">
+        <mat-label>Origen</mat-label>
+        <input matInput formControlName="originName" placeholder="Ej: Earth (C-137)">
+        <mat-icon matPrefix>public</mat-icon>
+      </mat-form-field>
+
+      <!-- Location -->
+      <mat-form-field appearance="outline">
+        <mat-label>Ubicación Actual</mat-label>
+        <input matInput formControlName="locationName" placeholder="Ej: Citadel of Ricks">
+        <mat-icon matPrefix>place</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <!-- Image URL -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>URL de Imagen</mat-label>
+        <input matInput formControlName="image" placeholder="https://example.com/image.jpg">
+        <mat-icon matPrefix>image</mat-icon>
+        @if (characterForm.get('image')?.invalid && characterForm.get('image')?.touched) {
+          <mat-error>{{ getErrorMessage('image') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (isViewMode && data.character) {
+      <div class="additional-info">
+        <p><strong>ID:</strong> {{ data.character.id }}</p>
+        <p><strong>Creado:</strong> {{ data.character.created | date:'medium' }}</p>
+        <p><strong>Episodios:</strong> {{ data.character.episode.length }}</p>
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">
+    @if (isViewMode) { Cerrar } @else { Cancelar }
+  </button>
+  @if (!isViewMode) {
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="characterForm.invalid">
+      @if (isCreateMode) {
+        <ng-container>
+          <mat-icon>save</mat-icon>
+          Crear
+        </ng-container>
+      } @else {
+        <ng-container>
+          <mat-icon>update</mat-icon>
+          Actualizar
+        </ng-container>
+      }
+    </button>
+  }
+</mat-dialog-actions>
